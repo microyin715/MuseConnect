@@ -800,8 +800,9 @@ class OneBotV11Adapter(ChannelAdapter):
                 AttachmentKind.IMAGE,
                 AttachmentKind.VOICE,
                 AttachmentKind.AUDIO,
+                AttachmentKind.VIDEO,
             ):
-                segment = "image" if attachment.kind == AttachmentKind.IMAGE else "record"
+                segment = {AttachmentKind.IMAGE: "image", AttachmentKind.VIDEO: "video"}.get(attachment.kind, "record")
                 segments.append(
                     {"type": segment, "data": {"file": await self._media_source(attachment)}}
                 )
