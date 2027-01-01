@@ -822,7 +822,7 @@ class OneBotV11Adapter(ChannelAdapter):
             if message.reply_to_message_id:
                 segments.insert(0, {"type": "reply", "data": {"id": message.reply_to_message_id}})
             result = await self._call_action(
-                f"send_{target}_msg", {**destination, "message": segments}
+                f"send_{target}_msg", {**destination, "message": segments}, timeout=120.0
             )
             if isinstance(result, dict) and result.get("message_id") is not None:
                 message_id = str(result["message_id"])
@@ -837,9 +837,9 @@ class OneBotV11Adapter(ChannelAdapter):
                     )
         for path, name in uploads:
             action = f"upload_{target}_file"
-            params = {**destination, "file": str(path), "name": name}
+            params = {**destination, "file": await _base64_file(path), "name": name}
             try:
-                result = await self._call_action(action, params)
+                result = await self._call_action(action, params, timeout=120.0)
             except _OneBotActionError as exc:
                 if not exc.wording.startswith("识别URL失败"):
                     raise
